@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using System.Security.Cryptography;
 using Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Crypto;
@@ -115,7 +116,7 @@ namespace Casascius.Bitcoin {
 
             // derive encryption key material
             byte[] derived = new byte[64];
-            SCrypt.ComputeKey(intermediate.passpoint, addresshashplusownerentropy, 1024, 1, 1, 1, derived);
+            CryptSharp.Utility.SCrypt.ComputeKey(intermediate.passpoint, addresshashplusownerentropy, 1024, 1, 1, 1, derived);
 
             byte[] derivedhalf2 = new byte[32];
             Array.Copy(derived, 32, derivedhalf2, 0, 32);
@@ -150,7 +151,7 @@ namespace Casascius.Bitcoin {
 
                 // Do we want it uncompressed?  then we will have to uncompress it.
                 if (IsCompressedPoint==false) {
-                    pubpoint = ps.Curve.CreatePoint(pubpoint.X.ToBigInteger(), pubpoint.Y.ToBigInteger(), false);
+                    pubpoint = ps.Curve.CreatePoint(pubpoint.Normalize().XCoord.ToBigInteger(), pubpoint.Normalize().YCoord.ToBigInteger(), false);
                 }
 
                 // Convert to bitcoin address and check address hash.

@@ -27,6 +27,7 @@ using Org.BouncyCastle.Crypto.Digests;
 using Org.BouncyCastle.Crypto.Generators;
 using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Security;
+using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using Org.BouncyCastle.Math.EC;
 using Org.BouncyCastle.Math;
 
@@ -105,9 +106,10 @@ namespace Casascius.Bitcoin {
         /// </summary>
         private bool validatePoint() {
             var ps = Org.BouncyCastle.Asn1.Sec.SecNamedCurves.GetByName("secp256k1");
-            var y2 = point.Y.Multiply(point.Y);
-            var x3 = point.X.Multiply(point.X).Multiply(point.X);
-            var ax = point.X.Multiply(ps.Curve.A);
+            var normalized = point.Normalize();
+            var y2 = normalized.YCoord.Multiply(normalized.YCoord);
+            var x3 = normalized.XCoord.Multiply(normalized.XCoord).Multiply(normalized.XCoord);
+            var ax = normalized.XCoord.Multiply(ps.Curve.A);
             var x3axb = x3.Add(ax).Add(ps.Curve.B);
             return y2.Equals(x3axb);
         }
@@ -163,18 +165,21 @@ namespace Casascius.Bitcoin {
             byte[] pubKeyBytes = PublicKeyBytes;
             var ps = Org.BouncyCastle.Asn1.Sec.SecNamedCurves.GetByName("secp256k1");
             point = ps.Curve.DecodePoint(pubKeyBytes);
-            var point2 = ps.Curve.CreatePoint(point.X.ToBigInteger(), point.Y.ToBigInteger(), compressed);
+            var normalized = point.Normalize();
+            var point2 = ps.Curve.CreatePoint(normalized.XCoord.ToBigInteger(), normalized.YCoord.ToBigInteger(), compressed);
             return point2.GetEncoded();
         }
 
         public static ECPoint GetUncompressed(ECPoint point) {
             var ps = Org.BouncyCastle.Asn1.Sec.SecNamedCurves.GetByName("secp256k1");
-            return ps.Curve.CreatePoint(point.X.ToBigInteger(), point.Y.ToBigInteger(), false);
+            var normalized = point.Normalize();
+            return ps.Curve.CreatePoint(normalized.XCoord.ToBigInteger(), normalized.YCoord.ToBigInteger(), false);
         }
 
         public static ECPoint GetCompressed(ECPoint point) {
             var ps = Org.BouncyCastle.Asn1.Sec.SecNamedCurves.GetByName("secp256k1");
-            return ps.Curve.CreatePoint(point.X.ToBigInteger(), point.Y.ToBigInteger(), true);
+            var normalized = point.Normalize();
+            return ps.Curve.CreatePoint(normalized.XCoord.ToBigInteger(), normalized.YCoord.ToBigInteger(), true);
         }
 
 

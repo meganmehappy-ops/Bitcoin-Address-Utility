@@ -28,6 +28,7 @@ using Org.BouncyCastle.Crypto.Digests;
 using Org.BouncyCastle.Crypto.Generators;
 using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Security;
+using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using Org.BouncyCastle.Math.EC;
 using Org.BouncyCastle.Math;
 using CryptSharp.Utility;
@@ -212,13 +213,14 @@ namespace Casascius.Bitcoin {
 
 
             if (IsCompressedPoint) {
-                dd = ps.Curve.CreatePoint(dd.X.ToBigInteger(), dd.Y.ToBigInteger(), true);                
+                dd = ps.Curve.CreatePoint(dd.Normalize().XCoord.ToBigInteger(), dd.Normalize().YCoord.ToBigInteger(), true);
                 return dd.GetEncoded();
             } else {
                 byte[] pubaddr = new byte[65];
-                byte[] Y = dd.Y.ToBigInteger().ToByteArray();
+                dd = dd.Normalize();
+                byte[] Y = dd.YCoord.ToBigInteger().ToByteArray();
                 Array.Copy(Y, 0, pubaddr, 64 - Y.Length + 1, Y.Length);
-                byte[] X = dd.X.ToBigInteger().ToByteArray();
+                byte[] X = dd.XCoord.ToBigInteger().ToByteArray();
                 Array.Copy(X, 0, pubaddr, 32 - X.Length + 1, X.Length);
                 pubaddr[0] = 4;
                 return pubaddr;

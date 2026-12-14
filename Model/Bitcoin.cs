@@ -28,6 +28,7 @@ using Org.BouncyCastle.Crypto.Digests;
 using Org.BouncyCastle.Crypto.Generators;
 using Org.BouncyCastle.Crypto.Parameters;
 using Org.BouncyCastle.Security;
+using ECPoint = Org.BouncyCastle.Math.EC.ECPoint;
 using Org.BouncyCastle.Math.EC;
 
 namespace Casascius.Bitcoin {
@@ -295,9 +296,10 @@ namespace Casascius.Bitcoin {
 
         public static byte[] PubKeyToByteArray(ECPoint point) {
             byte[] pubaddr = new byte[65];
-            byte[] Y = point.Y.ToBigInteger().ToByteArray();
+            var normalized = point.Normalize();
+            byte[] Y = normalized.YCoord.ToBigInteger().ToByteArray();
             Array.Copy(Y, 0, pubaddr, 64 - Y.Length + 1, Y.Length);
-            byte[] X = point.X.ToBigInteger().ToByteArray();
+            byte[] X = normalized.XCoord.ToBigInteger().ToByteArray();
             Array.Copy(X, 0, pubaddr, 32 - X.Length + 1, X.Length);
             pubaddr[0] = 4;
             return pubaddr;
